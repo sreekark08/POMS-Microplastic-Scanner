@@ -10,7 +10,7 @@
 <nav>
   <div class="logo"><svg viewBox="0 0 32 32" fill="none" stroke="#FAF6EE" stroke-width="1.5"><circle cx="16" cy="16" r="12"/><path d="M16 4v24M4 16h24" opacity=".4"/><circle cx="16" cy="6" r="2.5" fill="#FAF6EE"/></svg><div><b>POMS</b><small>Optical Microplastic Scanner | Ecosphere</small></div></div>
   <div class="links">
-    <a href="#overview">Overview &amp; Principle</a><a href="#mechanism">Working Mechanism</a><a href="#dash">Live Scanner Dashboard</a>
+    <a href="#overview">Overview</a><a href="#dash">Live Scanner Dashboard</a><a href="#mechanism">Scientific Principle &amp; Mechanism</a>
     <span class="sw" style="cursor:default"><span class="live off" id="conn-dot" style="margin:0"></span><span id="conn-txt">Connecting…</span></span>
   </div>
 </nav>
@@ -25,15 +25,86 @@
 <button class="chip" data-t="The water sample sits in a clear cell between two polarizers. No dyes, chemicals or sample destruction."><svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg><b>Water Sample</b><small>Clear, untouched</small></button>
 <button class="chip" data-t="Crossed filters (0° and 90°) cancel all direct light, leaving a perfectly dark optical field."><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><b>Cross-Polarized</b><small>Dark field</small></button>
 <button class="chip" data-t="Stressed synthetic polymers rotate polarized light (birefringence), so each particle glows against the black background."><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Birefringence</b><small>Particles glow</small></button>
-<button class="chip" data-t="A camera or an uploaded video streams frames into the OpenCV pipeline: grayscale, blur, threshold, contour filter."><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Vision Pipeline</b><small>Real-time frames</small></button>
-<button class="chip" data-t="A 30-frame moving average classifies the sample: under 5 is safe, 5 to 20 is moderate, over 20 is critical."><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><b>Hazard Level</b><small>Safe → Critical</small></button>
+<button class="chip" data-t="Each frame is background-corrected, filtered to remove wide rainbow glare, thresholded, and checked for size and edge sharpness before counting."><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Vision Pipeline</b><small>Real-time frames</small></button>
+<button class="chip" data-t="A 30-frame moving average classifies the sample: under 10 is safe, 10 to 35 is moderate, over 35 is critical."><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><b>Hazard Level</b><small>Safe → Critical</small></button>
 <button class="chip" data-t="Advice scales with hazard: sediment and carbon filters for moderate, Reverse Osmosis plus 0.1 µm glass fiber for critical."><svg viewBox="0 0 24 24"><path d="M3 4h18l-7 9v6l-4 2v-8z"/></svg><b>Filtration</b><small>Tailored advice</small></button>
 </div><div id="chipinfo">Tap an icon to see how each part of POMS works.</div>
 </div></section>
 
+<section id="dash"><div class="wrap">
+  <div class="eyebrow">Diagnostic Dashboard</div><h2>Live Scanner Dashboard</h2>
+  <div class="grid">
+    <aside class="panel">
+      <div class="group"><h4>1 · Data Input Source</h4>
+        <div class="seg"><label><input type="radio" name="src" value="camera" checked><span>Live Camera</span></label><label><input type="radio" name="src" value="upload"><span>Video File</span></label><label><input type="radio" name="src" value="image"><span>Image</span></label></div>
+        <div id="drop"><input type="file" id="file" accept=".mp4,.avi,.mov,video/mp4,video/x-msvideo,video/quicktime" hidden><b>Drop video here</b><br>or click to browse<br><small>.mp4 · .avi · .mov</small><div id="fname" class="mono" style="margin-top:6px;font-size:11px"></div></div>
+        <div id="drop-img"><input type="file" id="img-file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden><b>Drop image here</b><br>or click to browse<br><small>.jpg · .jpeg · .png</small><div id="iname" class="mono" style="margin-top:6px;font-size:11px"></div></div></div>
+      <div class="group"><h4>2 · Optical Calibration</h4>
+        <div class="sl"><div><span>Gaussian Blur (kernel)</span><b id="v-blur">3</b></div><input type="range" id="blur" min="1" max="15" step="2" value="3"></div>
+        <div class="sl"><div><span>Contrast Threshold (0 = auto)</span><b id="v-thr">25</b></div><input type="range" id="thr" min="0" max="255" step="1" value="25"></div>
+        <div class="sl"><div><span>Min Particle Size (px²)</span><b id="v-area">50</b></div><input type="range" id="area" min="10" max="200" step="5" value="50"></div>
+        <div class="sl"><div><span>Max Particle Size (px²)</span><b id="v-maxarea">5000</b></div><input type="range" id="maxarea" min="200" max="20000" step="100" value="5000"><small class="hint">Rejects large glowing patches and rainbow smears.</small></div>
+        <div class="sl"><div><span>Background Filter Size (px)</span><b id="v-bg">51</b></div><input type="range" id="bg" min="11" max="151" step="2" value="51"><small class="hint">Larger than your biggest particle, smaller than a rainbow patch.</small></div>
+        <div class="sl"><div><span>Edge Sharpness Minimum</span><b id="v-edge">20</b></div><input type="range" id="edge" min="0" max="100" step="1" value="20"><small class="hint">Raise to reject soft glare. Lower to catch faint particles.</small></div>
+        <div class="sl"><div><span>Imaged Sample Volume (mL)</span><b id="v-vol">1.0</b></div><input type="range" id="vol" min="0.1" max="10" step="0.1" value="1"></div></div>
+      <div class="group"><h4>3 · Detection Mode &amp; Reference Frames</h4>
+        <div class="seg"><label><input type="radio" name="mode" value="crossed" checked><span>Crossed</span></label><label><input type="radio" name="mode" value="plain"><span>Plain</span></label><label><input type="radio" name="mode" value="dual"><span>Dual</span></label></div>
+        <p class="hint" id="mode-hint">Crossed: finds translucent, birefringent plastics (green boxes).</p>
+        <input type="file" id="bg-file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+        <input type="file" id="plain-file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+        <p class="hint refkey"><b>Background</b> = empty slide, crossed. <b>Plain</b> = sample with analyzer removed.</p>
+        <div class="refsec"><h6>Video or image</h6><p class="hint">Use the frame currently showing on screen.</p>
+          <div class="refgrid"><button class="sec" id="cap-bg">Background</button><button class="sec" id="cap-plain">Plain</button></div></div>
+        <div class="refsec"><h6>Upload</h6><p class="hint">Use a separate photo (.jpg or .png).</p>
+          <div class="refgrid"><button class="sec" id="up-bg">Background</button><button class="sec" id="up-plain">Plain</button></div></div>
+        <div class="refstatus"><div id="refmsg" class="mono">No reference frames set.</div><button class="sec" id="clr-bg">Clear</button></div></div>
+      <div class="group"><h4>4 · Scanner Controls</h4>
+        <button class="pri" id="toggle"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause Scanner</button><button class="sec" id="reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset Calibration</button></div>
+    </aside>
+    <div>
+      <div class="screens">
+        <div class="scr"><h5><span class="tt"><i class="live"></i><span><b>SCREEN 1</b>Normal Detection (AR HUD)</span></span><em id="lbl1">CONNECTING</em></h5><div class="view"><img id="normal-feed" src="/video_feed" alt="Normal detection feed (AR HUD)"></div></div>
+        <div class="scr"><h5><span class="tt"><i class="live"></i><span><b>SCREEN 2</b>Underground Processing (Binary Mask)</span></span><em id="lbl2">CONNECTING</em></h5><div class="view"><img id="processed-feed" src="/processed_feed" alt="Binary threshold mask"></div></div>
+      </div>
+      <div class="metrics">
+        <div class="card"><small>Instantaneous Particle Count</small><div class="v" id="m-live">0</div></div>
+        <div class="card"><small>30-Frame Moving Average</small><div class="v" id="m-avg">0.0</div><div id="gauge"><i></i></div></div>
+        <div class="card"><small>Hazard Classification</small><div><span class="badge safe" id="m-badge">SAFE</span></div></div>
+      </div>
+      <div class="report" id="report">
+        <div class="rp-head">
+          <div class="rp-brand"><svg viewBox="0 0 32 32" fill="none" stroke="#FAF6EE" stroke-width="1.5"><circle cx="16" cy="16" r="12"/><path d="M16 4v24M4 16h24" opacity=".4"/><circle cx="16" cy="6" r="2.5" fill="#FAF6EE"/></svg><div><small>TEAM ECOSPHERE</small><b>POMS</b><span>Plastic Optical Microplastic Scanner</span></div></div>
+          <div class="rp-meta"><small>DIAGNOSTIC REPORT</small><b>Live Sample Analysis</b><span id="rp-time">—</span></div>
+        </div>
+        <div class="rp-body">
+          <div class="rp-top">
+            <div class="rp-haz" id="rp-haz"><small>Danger Level</small><div><span class="badge safe" id="rp-badge">SAFE</span></div></div>
+            <div class="rp-conc"><small>Particle concentration</small><b><span id="rp-pml">0.0</span><em> / mL</em></b><span>≈ <span id="rp-pl">0</span> particles per litre</span></div>
+          </div>
+          <div class="rp-kpis">
+            <div class="rp-k"><small>30-frame average</small><b id="rp-avg">0.0</b></div>
+            <div class="rp-k"><small>Instantaneous count</small><b id="rp-live">0</b></div>
+            <div class="rp-k"><small>Imaged volume</small><b id="rp-vol">1.0 mL</b></div>
+            <div class="rp-k"><small>Fibers</small><b id="rp-fib">0</b></div>
+            <div class="rp-k"><small>Fragments</small><b id="rp-frag">0</b></div>
+          </div>
+          <div class="rp-rec"><small>Recommended filtration</small><p id="rp-rec"></p></div>
+          <h4>Software &amp; Optical Settings</h4>
+          <table class="rp-tbl" id="rp-tbl"></table>
+        </div>
+        <div class="rp-foot">
+          <button class="pri" id="dl-html"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Download Report (.html)</button>
+          <button class="sec" id="dl-pdf">Print / Save as PDF</button>
+          <button class="sec" id="dl-txt">Plain text (.txt)</button>
+          <small>Concentration = 30-frame average count ÷ imaged sample volume</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
 <section id="mechanism" style="background:var(--cream2);border-top:1px solid var(--sand);border-bottom:1px solid var(--sand)"><div class="wrap">
   <div class="eyebrow">Scientific Principle</div><h2>Working Mechanism</h2>
-  <p class="lead" style="font-size:16px">Replace any diagram below with a real hardware photo: swap the <span class="mono">&lt;svg&gt;</span> inside <span class="mono">.fig</span> for an <span class="mono">&lt;img src="…"&gt;</span>.</p>
+  <!-- To use real hardware photos, swap the <svg> inside each .fig for an <img src="..."> -->
   <div class="steps">
     <article class="step"><div class="fig">
       <svg viewBox="0 0 320 200" fill="none" stroke="#FAF6EE"><rect width="320" height="200" fill="#0B192C" stroke="none"/><circle cx="34" cy="100" r="14" fill="#FAF6EE" stroke="none"/><path d="M50 100H96M50 90l40-8M50 110l40 8" stroke-width="1.5" opacity=".6"/>
@@ -48,47 +119,23 @@
       <g fill="#243B55"><circle cx="40" cy="160" r="2"/><circle cx="280" cy="40" r="2"/><circle cx="90" cy="30" r="1.5"/></g><text x="14" y="186" fill="#E2D9C8" font-size="10" font-family="Arial">STRESS BIREFRINGENCE ROTATES POLARIZATION</text></svg></div>
       <div class="tx"><div class="num">STEP 02</div><h3>Polymer Birefringence</h3>Synthetic microplastics are optically anisotropic under stress: they rotate the polarized light, so each particle glows brightly against the black background.</div></article>
     <article class="step"><div class="fig">
-      <svg viewBox="0 0 320 200" font-family="Arial" font-size="9" fill="none" stroke="#FAF6EE"><rect width="320" height="200" fill="#0B192C" stroke="none"/>
-      <g><rect x="10" y="30" width="56" height="34"/><rect x="88" y="30" width="56" height="34"/><rect x="166" y="30" width="56" height="34"/><rect x="244" y="30" width="56" height="34"/></g>
-      <g fill="#FAF6EE" stroke="none"><text x="18" y="50">CAPTURE</text><text x="94" y="50">GRAYSCALE</text><text x="176" y="50">GAUSS BLUR</text><text x="252" y="50">THRESHOLD</text></g>
-      <path d="M66 47h22M144 47h22M222 47h22" stroke="#E2D9C8"/><path d="M272 64v34" stroke="#E2D9C8"/><rect x="190" y="98" width="110" height="34" stroke="#E2D9C8"/><g fill="#FAF6EE" stroke="none"><text x="198" y="118">CONTOUR AREA FILTER</text></g>
-      <path d="M190 115h-44" stroke="#E2D9C8"/><rect x="88" y="98" width="58" height="34" fill="#FAF6EE" stroke="none"/><text x="94" y="118" fill="#0B192C" stroke="none">COUNT + CLASS</text>
-      <rect x="20" y="150" width="280" height="30" stroke="#243B55"/><circle cx="60" cy="165" r="4" fill="#FAF6EE"/><circle cx="130" cy="162" r="3" fill="#FAF6EE"/><circle cx="210" cy="168" r="5" fill="#FAF6EE"/><circle cx="260" cy="160" r="3" fill="#FAF6EE"/></svg></div>
+      <svg viewBox="0 0 320 200" font-family="Arial,sans-serif" font-size="9" font-weight="700" text-anchor="middle" fill="none" stroke="#FAF6EE" stroke-width="1.2">
+      <rect width="320" height="200" fill="#0B192C" stroke="none"/>
+      <g><rect x="12" y="20" width="84" height="38"/><rect x="114" y="20" width="84" height="38"/><rect x="216" y="20" width="84" height="38"/>
+      <rect x="216" y="84" width="84" height="38"/><rect x="114" y="84" width="84" height="38"/><rect x="12" y="84" width="84" height="38" fill="#FAF6EE"/></g>
+      <g stroke="#E2D9C8"><path d="M96 39h12M198 39h12M258 58v20M216 103h-12M114 103h-12"/></g>
+      <g fill="#E2D9C8" stroke="none"><path d="M114 39l-6-3v6zM216 39l-6-3v6zM258 84l-3-6h6zM198 103l6-3v6zM96 103l6-3v6z"/></g>
+      <g fill="#FAF6EE" stroke="none"><text x="54" y="36">1 · CAPTURE</text><text x="156" y="36">2 · GRAYSCALE</text><text x="258" y="36">3 · GAUSS BLUR</text>
+      <text x="258" y="100">4 · THRESHOLD</text><text x="156" y="100">5 · AREA FILTER</text>
+      <g font-weight="400" opacity=".7"><text x="54" y="49">frame in</text><text x="156" y="49">1 channel</text><text x="258" y="49">denoise</text><text x="258" y="113">black / white</text><text x="156" y="113">contours &gt; min px²</text></g></g>
+      <g fill="#0B192C" stroke="none"><text x="54" y="100">6 · COUNT</text><text x="54" y="113" font-weight="400">+ CLASSIFY</text></g>
+      <rect x="12" y="146" width="288" height="36" stroke="#243B55"/>
+      <g fill="#FAF6EE" stroke="none"><circle cx="60" cy="164" r="4"/><circle cx="130" cy="161" r="3"/><circle cx="210" cy="167" r="5"/><circle cx="262" cy="160" r="3"/></g>
+      <text x="156" y="195" fill="#E2D9C8" stroke="none" font-weight="400" font-size="8">OUTPUT · ISOLATED PARTICLES</text></svg></div>
       <div class="tx"><div class="num">STEP 03</div><h3>OpenCV Computer Vision Pipeline</h3>Each frame is converted to grayscale, Gaussian-blurred, binary-thresholded and contour-filtered by area to isolate, count and classify particles.</div></article>
   </div>
 </div></section>
 
-<section id="dash"><div class="wrap">
-  <div class="eyebrow">Diagnostic Dashboard</div><h2>Live Scanner Dashboard</h2>
-  <div class="grid">
-    <aside class="panel">
-      <div class="group"><h4>1 · Data Input Source</h4>
-        <div class="seg"><label><input type="radio" name="src" value="camera" checked><span>Live Camera Feed</span></label><label><input type="radio" name="src" value="upload"><span>Upload Video File</span></label></div>
-        <div id="drop"><input type="file" id="file" accept=".mp4,.avi,.mov,video/mp4,video/x-msvideo,video/quicktime" hidden><b>Drop video here</b><br>or click to browse<br><small>.mp4 · .avi · .mov</small><div id="fname" class="mono" style="margin-top:6px;font-size:11px"></div></div></div>
-      <div class="group"><h4>2 · Optical Calibration</h4>
-        <div class="sl"><div><span>Gaussian Blur (kernel)</span><b id="v-blur">3</b></div><input type="range" id="blur" min="1" max="15" step="2" value="3"></div>
-        <div class="sl"><div><span>Binary Threshold</span><b id="v-thr">105</b></div><input type="range" id="thr" min="0" max="255" step="1" value="105"></div>
-        <div class="sl"><div><span>Min Particle Size (px²)</span><b id="v-area">50</b></div><input type="range" id="area" min="10" max="200" step="5" value="50"></div></div>
-      <div class="group"><h4>3 · Scanner Controls</h4>
-        <button class="pri" id="toggle"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg>Pause Scanner</button><button class="sec" id="reset"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>Reset Calibration</button></div>
-    </aside>
-    <div>
-      <div class="screens">
-        <div class="scr"><h5><span><i class="live" id="dot"></i>SCREEN 1 · Normal Detection (AR HUD)</span><em id="lbl1">CONNECTING</em></h5><div class="view"><img id="normal-feed" src="/video_feed" alt="Normal detection feed (AR HUD)"></div></div>
-        <div class="scr"><h5>SCREEN 2 · Underground Processing (Binary Mask)<em id="lbl2">CONNECTING</em></h5><div class="view"><img id="processed-feed" src="/processed_feed" alt="Binary threshold mask"></div></div>
-      </div>
-      <div class="metrics">
-        <div class="card"><small>Instantaneous Particle Count</small><div class="v" id="m-live">0</div></div>
-        <div class="card"><small>30-Frame Moving Average</small><div class="v" id="m-avg">0.0</div><div id="gauge"><i></i></div></div>
-        <div class="card"><small>Hazard Classification</small><div><span class="badge safe" id="m-badge">SAFE</span></div></div>
-      </div>
-      <div class="bottom">
-        <div class="card" id="rec"><small>Recommended Filtration Solution</small><p id="rec-t"></p></div>
-        <div class="card" style="display:flex;align-items:center"><button class="pri" id="dl" style="margin:0"><svg viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></svg>Generate &amp; Download Diagnostic Report (.txt)</button></div>
-      </div>
-    </div>
-  </div>
-</div></section>
 <footer>POMS · Plastic Optical Microplastic Scanner · Team Ecosphere</footer>
 
 <script src="/static/script.js"></script>

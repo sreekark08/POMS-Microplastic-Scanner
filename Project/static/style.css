@@ -68,3 +68,72 @@ button svg{width:15px;height:15px;vertical-align:-2px;margin-right:7px;stroke:cu
 #gauge{height:8px;background:var(--sand);margin-top:10px}#gauge i{display:block;height:100%;width:0;background:var(--green);transition:width .4s,background .3s}
 #tip{position:absolute;pointer-events:none;background:var(--cream);color:var(--navy);font:11px/1.4 ui-monospace,monospace;padding:6px 9px;border:1px solid var(--navy);display:none;z-index:5;transform:translate(14px,-50%);white-space:nowrap}
 @media(max-width:900px){.hero,.grid,.bottom{grid-template-columns:1fr}.screens{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}section{padding:44px 16px}nav{padding:10px 16px}}
+
+/* ---- alignment fixes ---- */
+.screens{align-items:stretch}
+.scr{display:flex;flex-direction:column}
+.scr h5{min-height:56px;align-items:center;gap:10px;font-size:11px;line-height:1.35}
+.scr h5 .tt{display:flex;align-items:center}.scr h5 .tt b{display:block;font-size:10px;letter-spacing:.18em;opacity:.65}
+.scr h5 em{white-space:nowrap}
+.view{overflow:hidden;width:100%}.view img{object-fit:contain;background:#000}
+.step{display:flex;flex-direction:column}.step .tx{flex:1}.step .fig{flex:none}.step .fig svg{display:block}
+.chip{display:flex;flex-direction:column;align-items:flex-start;height:100%}
+.metrics .card{display:flex;flex-direction:column;justify-content:space-between}
+/* ---- diagnostic report ---- */
+.report{margin-top:22px;background:var(--cream);color:var(--navy);border:1px solid var(--sand);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.rp-head{background:var(--navy2);color:var(--cream);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;padding:22px 28px;border-bottom:4px solid var(--sand)}
+.rp-brand{display:flex;gap:16px;align-items:center}.rp-brand svg{width:46px;height:46px;animation:spin 14s linear infinite}
+.rp-brand small,.rp-meta small{display:block;font:700 10px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.24em;opacity:.7}
+.rp-brand b{display:block;font-size:32px;letter-spacing:.2em;line-height:1.1}.rp-brand span{font-size:12px;font-style:italic;opacity:.85}
+.rp-meta{text-align:right;font-family:ui-monospace,Menlo,monospace}.rp-meta b{display:block;font-size:15px;margin:3px 0}.rp-meta span{font-size:11px;opacity:.75}
+.rp-body{padding:26px 28px}.rp-top{display:grid;grid-template-columns:1fr 1.3fr;gap:16px}
+.rp-haz{border-left:6px solid var(--green);background:var(--cream2);padding:18px 20px;transition:border-color .3s}
+.rp-haz small,.rp-k small,.rp-rec small{font:700 10px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--slate)}
+.rp-haz .badge{font-size:20px;padding:10px 18px;margin-top:12px}
+.rp-conc{background:var(--navy);color:var(--cream);padding:18px 22px}
+.rp-conc small{font:700 10px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--sand)}
+.rp-conc b{display:block;font:700 46px/1.15 ui-monospace,Menlo,monospace}.rp-conc b em{font-size:18px;font-style:normal;opacity:.8}.rp-conc>span{font-size:13px;opacity:.85}
+.rp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.rp-k{border:1px solid var(--sand);padding:12px 14px}.rp-k b{display:block;font:700 22px ui-monospace,Menlo,monospace;margin-top:4px}
+.rp-rec{border:1px solid var(--sand);border-left:5px solid var(--navy);padding:14px 18px}.rp-rec p{margin:6px 0 0;font-size:15px}
+.report h4{margin:26px 0 8px;font:700 11px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--slate);border-bottom:2px solid var(--navy);padding-bottom:6px}
+.rp-tbl{width:100%;border-collapse:collapse;font-size:13px}
+.rp-tbl th{text-align:left;width:34%;font:600 12px 'Helvetica Neue',Arial,sans-serif;color:var(--slate);padding:9px 10px;border-bottom:1px solid var(--sand);background:var(--cream2)}
+.rp-tbl td{padding:9px 12px;border-bottom:1px solid var(--sand);font-family:ui-monospace,Menlo,monospace}
+.rp-foot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px 28px;background:var(--cream2);border-top:1px solid var(--sand)}
+.rp-foot button{width:auto;margin:0;padding:11px 18px}.rp-foot small{margin-left:auto;font:11px 'Helvetica Neue',Arial,sans-serif;color:var(--slate)}
+@media(max-width:900px){.rp-top{grid-template-columns:1fr}.rp-meta{text-align:left}.rp-foot small{margin-left:0}}
+
+.badge .ic{margin-right:8px}
+
+/* ---- image input tab ---- */
+.seg{grid-template-columns:repeat(3,1fr)}
+#drop-img{display:none;margin-top:12px;border:2px dashed var(--slate);background:var(--cream2);padding:16px;text-align:center;font:13px 'Helvetica Neue',Arial,sans-serif;cursor:pointer}
+#drop-img.show{display:block;animation:in .3s}#drop-img.over{background:var(--sand)}
+
+/* ---- left panel: compact + sticky instead of stretching to the report height ---- */
+.grid{align-items:start}
+aside.panel{position:sticky;top:92px;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin}
+.seg label{font-size:11.5px}.seg span{padding:10px 2px}
+@media(max-width:900px){aside.panel{position:static;max-height:none}}
+/* ---- clean overlay instead of broken-image text when paused / offline ---- */
+.view[data-msg]::after{content:attr(data-msg);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;background:#050c16;color:var(--sand);font:600 12px 'Helvetica Neue',Arial,sans-serif;letter-spacing:.16em}
+
+/* ---- detection mode + reference frames ---- */
+.hint{display:block;margin:4px 0 0;font:11.5px/1.4 'Helvetica Neue',Arial,sans-serif;color:var(--slate)}
+.sl .hint{font-weight:400}
+p.hint{margin:8px 0 12px}
+#refmsg{margin-top:2px;font-size:11px;color:var(--slate);min-height:16px}
+#refmsg.ok{color:var(--green)}#refmsg.err{color:var(--red)}
+
+/* ---- reference frames: two compact sections ---- */
+.refkey{margin:10px 0 12px}.refkey b{font-weight:700}
+.refsec{border:1px solid var(--sand);background:var(--cream2);padding:10px 12px 12px;margin-bottom:10px}
+.refsec h6{margin:0;font:700 13px 'Helvetica Neue',Arial,sans-serif;color:var(--navy)}
+.refsec .hint{margin:2px 0 8px}
+.refgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.refgrid button{margin:0;padding:9px 6px;font-size:12.5px;background:var(--cream)}
+.refgrid button:hover{background:var(--sand)}
+.refstatus{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.refstatus #refmsg{margin:0;flex:1}
+.refstatus button{width:auto;margin:0;padding:6px 12px;font-size:12px;flex:none}
